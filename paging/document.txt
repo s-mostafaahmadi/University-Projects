@@ -1,29 +1,40 @@
-(variables)------------------------------------------------
+Paging simulator
+================
 
-size_process-----> اندازه پردازش
-size_main_memory----> اندازه حافظه اصلی به حسب بایت
-page_size ---> اندازه هر صفحه
-page_table ----> جدول صفحه
-page_count----->تعداد صفحات پردازش
-frame_count----->تعداد صفحات حافظه
+Variables
+  process_size     size of the process in bytes
+  memory_size      size of the main memory in bytes
+  page_size        size of one page (and one frame) in bytes, a power of two
+  page_table       one entry per page, holding the frame the page is loaded in
+  page_count       process_size / page_size
+  frame_count      memory_size / page_size
 
-(functions)-------------------------------------------------
+Validation
+  - the page size must be a power of two (2, 4, 8, 16, ...)
+  - the process size must be a multiple of the page size
+  - the process must fit in the main memory (page_count <= frame_count)
+  - frame numbers and addresses are checked before they are used
 
-status_main_memory----->نمایش پر یا خالی بودن هر فریم از حافظه
-show_page_table------>نمایش جدول صفحه
-change_page_table------>تغییر در جدول صفحه
-convert_address----->تبدیل ادرس نسبی به فیزیکی
+Commands
+  status              show which frames are full and which are empty
+  show_page_table     print the page -> frame table
+  change_page_table   move a page to another frame (the old frame is reused)
+  convert_address     translate a relative address into a physical address
+  simulate            run a reference string with the FIFO or LRU policy
+  help                show the command list
+  exit                stop the program
 
-(روند عملیاتی)----------------------------------------------
-ابتدا برنامه از شما اندازه پردازش را برحسب بایت میخواهد
-سپس اندازه حافظه اصلی را برحسب بایت می خواهد
-و در مرحله بعد از شما اندازه هر صفحه یا فریم را میخواهد
-اکنون شما بگویید هر صفحه می خواهید وارد کدام فریم شود و
-داخل پرانتز محدوده فریم ها گفته شده
-بعد از اتمام شما میتوانید دستوراتی از جمله نمایش جدول صفحه و
-وضعیت حافظه اصلی و تغییر جدول صفحه و تبدیل ادرس نسبی به فیزیکی را وارد کنید
-اگر درخواست وضعیت حافظه اصلی را وارد کنید به شما فریم های پر و خالی را نمایش می دهد
-در مواقعی که تعداد فریم ها زیاد است می توانید به پرسش آیا می خواهید
-لیستی از فریم های خالی و پر را ببینید جواب بله بدهید
-دستور دیگر تغییر جدول صفحه است که از شما می خواهد شماره صفحه و فریم ای که می خواهید آن صفحه واردش شود را وارد کنید
-دستور دیگر تبدیل ادرس است که از شما میخواهد ادرس نسبی را وارد کنید تا شماره فریم و ادرس فیزیکی آن را نمایش دهد
+How it works
+  The program asks for the process size, the main memory size and the page
+  size. It then asks which frame every page should be loaded into, keeping the
+  table consistent: a frame always holds a single page, so loading a page into
+  an occupied frame swaps the two pages.
+
+  convert_address splits the relative address into a page number and an offset,
+  looks the frame up in the page table and returns frame * page_size + offset.
+  An address outside the process, or a page that is not in memory, is rejected.
+
+  simulate runs a reference string through a demand-paging simulation and
+  reports the frames after every reference, the number of page faults and the
+  hit rate. FIFO evicts the page that arrived first; LRU evicts the page that
+  was used least recently.
